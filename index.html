@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>👑 HOÀNG • HELLOKITTY • AI SHA-256 V15</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #ffd700;
+            --secondary: #ff69b4;
+            --bg-dark: #050510;
+            --card-bg: rgba(20, 20, 45, 0.9);
+            --accent: #00f2ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body {
+            background: radial-gradient(circle at center, #1a1a3a 0%, #050510 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--primary);
+            border-radius: 35px;
+            padding: 25px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Scanline Animation */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: var(--accent);
+            opacity: 0.3;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #ffd70033, #ff69b433);
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: 1px solid var(--primary);
+        }
+
+        .logo h1 { font-size: 22px; letter-spacing: 2px; text-shadow: 0 0 10px var(--primary); }
+
+        .grid-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 25px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        .input-field {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--accent);
+            border-radius: 15px;
+            padding: 15px;
+            color: #00f2ff;
+            font-family: monospace;
+            margin: 10px 0;
+            outline: none;
+        }
+
+        .btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+            padding: 12px;
+            font-weight: bold;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-ai { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: black; width: 100%; }
+        .btn-ai:hover { transform: scale(1.02); box-shadow: 0 0 20px var(--secondary); }
+
+        .hash-display {
+            background: #000;
+            padding: 15px;
+            border-radius: 15px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            color: var(--accent);
+            font-size: 13px;
+            border-left: 4px solid var(--primary);
+            margin: 15px 0;
+        }
+
+        .prediction-box {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+        }
+
+        .val-result { font-size: 50px; font-weight: 900; text-shadow: 0 0 20px currentColor; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+        .stat-item { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 15px; text-align: center; }
+
+        .progress-container { width: 100%; height: 10px; background: #222; border-radius: 5px; margin: 10px 0; }
+        .progress-bar { height: 100%; background: var(--primary); border-radius: 5px; transition: 1s; }
+
+        .trend-badge { padding: 5px 15px; border-radius: 20px; font-size: 12px; background: #ff69b4; }
+
+        @media (max-width: 768px) { .grid-main { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1>👑 HOÀNG HELLOKITTY</h1>
+            <small><i class="fas fa-microchip"></i> AI ENGINE V15.0</small>
+        </div>
+        <div class="trend-badge" id="trendAlert">XU HƯỚNG: ĐANG PHÂN TÍCH...</div>
+    </div>
+
+    <div class="grid-main">
+        <div class="card">
+            <h3><i class="fas fa-search-dollar"></i> PHÂN TÍCH DỮ LIỆU</h3>
+            <input type="text" id="targetInput" class="input-field" placeholder="Nhập Text hoặc mã Hash phiên trước...">
+            
+            <div style="display: flex; gap: 10px;">
+                <button onclick="processAI('text')" class="btn btn-ai" style="flex: 1;">TẠO SHA & GIẢI MÃ</button>
+                <button onclick="processAI('hash')" class="btn btn-ai" style="flex: 1; background: var(--accent);">PHÂN TÍCH HASH GỐC</button>
+            </div>
+
+            <div class="hash-display" id="hashOutput">Chưa có dữ liệu hash...</div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <small>MẬT ĐỘ SỐ (0-9)</small>
+                    <div id="numDensity" style="color: var(--accent); font-weight: bold;">0%</div>
+                </div>
+                <div class="stat-item">
+                    <small>CORE HEX (31-32)</small>
+                    <div id="coreHex" style="color: var(--primary); font-weight: bold;">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="prediction-box">
+                <h4 style="color: var(--secondary);">AI DỰ ĐOÁN</h4>
+                <div id="finalResult" class="val-result">---</div>
+                <div class="progress-container">
+                    <div id="confBar" class="progress-bar" style="width: 0%"></div>
+                </div>
+                <small>ĐỘ TIN CẬY: <span id="confPercent">0%</span></small>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button onclick="recordMatch('TÀI')" class="btn" style="width:48%; background: #00c853;">ĐÚNG TÀI</button>
+                <button onclick="recordMatch('XỈU')" class="btn" style="width:48%; background: #ff4d4d;">ĐÚNG XỈU</button>
+            </div>
+
+            <div id="historyList" style="margin-top: 15px; max-height: 150px; overflow-y: auto;">
+                </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let history = [];
+    let lastNumDensity = 0;
+
+    function processAI(type) {
+        let input = document.getElementById('targetInput').value.trim();
+        if(!input) { alert("Hoàng ơi, nhập dữ liệu đã!"); return; }
+
+        let hash = (type === 'text') ? CryptoJS.SHA256(input).toString() : input;
+        if(hash.length !== 64) { alert("Hash không hợp lệ!"); return; }
+
+        document.getElementById('hashOutput').innerText = hash;
+
+        // 1. Phân tích mật độ số
+        const numbers = hash.match(/\d/g) || [];
+        const density = (numbers.length / 64) * 100;
+        document.getElementById('numDensity').innerText = density.toFixed(1) + "%";
+
+        // 2. Phân tích Core Hex (Vùng lõi)
+        const core = hash.substring(31, 33);
+        const coreVal = parseInt(core, 16);
+        document.getElementById('coreHex').innerText = core.toUpperCase();
+
+        // 3. Logic AI Hellokitty V15
+        let score = 0;
+        
+        // Trọng số 1: Core Value (Chẵn Tài - Lẻ Xỉu)
+        score += (coreVal % 2 === 0) ? 2 : -2;
+
+        // Trọng số 2: Density Shift (So sánh với phiên trước)
+        if(lastNumDensity !== 0) {
+            score += (density > lastNumDensity) ? 1.2 : -1.2;
+        }
+
+        // Trọng số 3: Vị trí cuối
+        const lastChar = parseInt(hash.slice(-1), 16);
+        score += (lastChar >= 8) ? 0.8 : -0.8;
+
+        // Kết luận
+        const result = score >= 0 ? "TÀI" : "XỈU";
+        const confidence = Math.min(98, 50 + Math.abs(score) * 12);
+
+        // Update UI
+        const resElem = document.getElementById('finalResult');
+        resElem.innerText = result;
+        resElem.style.color = (result === "TÀI") ? "#ffd700" : "#ff69b4";
+        
+        document.getElementById('confBar').style.width = confidence + "%";
+        document.getElementById('confPercent').innerText = confidence.toFixed(0) + "%";
+
+        lastNumDensity = density;
+        updateTrend();
+    }
+
+    function recordMatch(actual) {
+        const pred = document.getElementById('finalResult').innerText;
+        if(pred === "---") return;
+
+        const isCorrect = pred === actual;
+        history.unshift({ pred, actual, isCorrect, time: moment().format('HH:mm:ss') });
+        
+        let html = '';
+        history.slice(0, 5).forEach(item => {
+            html += `<div style="padding: 8px; border-bottom: 1px solid #333; font-size: 12px; display: flex; justify-content: space-between;">
+                <span>${item.time} - DỰ ĐOÁN: <b>${item.pred}</b></span>
+                <span style="color: ${item.isCorrect ? '#00ff00' : '#ff0000'}">${item.isCorrect ? 'WIN' : 'LOSS'}</span>
+            </div>`;
+        });
+        document.getElementById('historyList').innerHTML = html;
+        updateTrend();
+    }
+
+    function updateTrend() {
+        if(history.length < 3) return;
+        const last3 = history.slice(0, 3);
+        const trendElem = document.getElementById('trendAlert');
+        
+        if(last3.every(h => h.actual === "TÀI")) {
+            trendElem.innerText = "XU HƯỚNG: CẦU BỆT TÀI 🔥";
+            trendElem.style.background = "#ffd700";
+            trendElem.style.color = "black";
+        } else if(last3.every(h => h.actual === "XỈU")) {
+            trendElem.innerText = "XU HƯỚNG: CẦU BỆT XỈU ❄️";
+            trendElem.style.background = "#ff69b4";
+        } else {
+            trendElem.innerText = "XU HƯỚNG: CẦU ĐẢO 1-1 ⚡";
+            trendElem.style.background = "#00f2ff";
+            trendElem.style.color = "black";
+        }
+    }
+</script>
+
+</body>
+</html>
